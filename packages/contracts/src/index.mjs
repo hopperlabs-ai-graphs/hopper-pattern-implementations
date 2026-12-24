@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 
-export const canonicalJson = (value) => JSON.stringify(value, (_key, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([left], [right]) => left.localeCompare(right))) : item);
+const compareText = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
+
+export const canonicalJson = (value) => JSON.stringify(value, (_key, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([left], [right]) => compareText(left, right))) : item);
 export const digest = (value) => `sha256:${createHash("sha256").update(typeof value === "string" ? value : canonicalJson(value)).digest("hex")}`;
 
 export function validateManifest(manifest, { allowSelf = false } = {}) {
